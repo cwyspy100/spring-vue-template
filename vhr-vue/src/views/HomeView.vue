@@ -1,73 +1,62 @@
 <template>
-  <div>
-    <el-container>
-      <el-header style="background-color: #02adff;align-items: center;display: flex;justify-content: space-between">
-        <div style="font-family: 华文行楷;font-size: 30px">微人事</div>
+  <div style="background-color: #f0f2f5; min-height: 100vh">
+    <a-layout style="min-height: 100vh; background: transparent">
+      <a-layout-header style="background-color: #02adff;display: flex;justify-content: space-between;align-items: center;padding: 0 24px; position: relative; z-index: 100">
+        <div style="font-family: 华文行楷;font-size: 30px;color: white">微人事</div>
         <div>
-          <el-dropdown style="cursor:pointer;" @command="menuHandle">
-    <span class="el-dropdown-link" style="display: flex;align-items: center">
-      {{ hr.name }}
-      <img :src="hr.userface" style="width: 48px;height: 48px;border-radius: 24px" alt="">
-    </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="usercenter">个人中心</el-dropdown-item>
-                <el-dropdown-item command="settings">设置</el-dropdown-item>
-                <el-dropdown-item command="logout" divided>注销登录</el-dropdown-item>
-              </el-dropdown-menu>
+          <a-dropdown placement="bottomRight">
+            <span style="cursor: pointer;display: flex;align-items: center;color: white">
+              {{ hr.name }}
+              <img :src="hr.userface" style="width: 48px;height: 48px;border-radius: 24px;margin-left: 8px" alt="">
+            </span>
+            <template #overlay>
+              <a-menu @click="menuHandle">
+                <a-menu-item key="usercenter">个人中心</a-menu-item>
+                <a-menu-item key="settings">设置</a-menu-item>
+                <a-menu-divider />
+                <a-menu-item key="logout">注销登录</a-menu-item>
+              </a-menu>
             </template>
-          </el-dropdown>
+          </a-dropdown>
         </div>
-      </el-header>
-      <el-container>
-        <el-aside width="200px">
-          <el-menu router>
+      </a-layout-header>
+      <a-layout>
+        <a-layout-sider width="200px" style="background: #fff">
+          <a-menu mode="inline" :selected-keys="selectedKeys" :open-keys="openKeys" @select="menuSelect">
             <template v-for="(menu,indexi) in menus">
-              <el-sub-menu :index="indexi+''" v-if="!menu.hidden" :key="indexi">
+              <a-sub-menu :key="indexi+''" v-if="!menu.hidden">
                 <template #title>
-                  <el-icon>
-                    <avatar/>
-                  </el-icon>
                   <span>{{ menu.name }}</span>
                 </template>
-                <el-menu-item :index="child.path" v-for="(child,indexj) in menu.children" :key="indexj">{{
+                <a-menu-item v-for="(child,indexj) in menu.children" :key="child.path">{{
                     child.name
                   }}
-                </el-menu-item>
-              </el-sub-menu>
+                </a-menu-item>
+              </a-sub-menu>
             </template>
-          </el-menu>
-        </el-aside>
-        <el-main>
-          <el-breadcrumb :separator-icon="ArrowRight" v-if="proxy.$router.currentRoute.value.path!='/home'">
-            <el-breadcrumb-item :to="{ path: '/home' }">主页</el-breadcrumb-item>
-            <el-breadcrumb-item>{{ proxy.$router.currentRoute.value.name }}</el-breadcrumb-item>
-          </el-breadcrumb>
+          </a-menu>
+        </a-layout-sider>
+        <a-layout-content style="margin: 24px; background: transparent">
+          <a-breadcrumb style="margin-bottom: 16px" v-if="proxy.$router.currentRoute.value.path!='/home'">
+            <a-breadcrumb-item><a href="#/home">主页</a></a-breadcrumb-item>
+            <a-breadcrumb-item>{{ proxy.$router.currentRoute.value.name }}</a-breadcrumb-item>
+          </a-breadcrumb>
           <div v-if="proxy.$router.currentRoute.value.path=='/home'" style="font-size: 35px;font-family: 华文行楷;color: red;text-align: center">欢迎来到微人事脚手架！</div>
           <RouterView/>
-        </el-main>
-      </el-container>
-    </el-container>
+        </a-layout-content>
+      </a-layout>
+    </a-layout>
   </div>
 </template>
 <script setup>
-import {ArrowRight} from '@element-plus/icons-vue'
-
 import {RouterView} from 'vue-router'
-import {
-  Document,
-  Menu as IconMenu,
-  Location,
-  Avatar,
-  Setting,
-} from '@element-plus/icons-vue'
 import {reactive, toRefs} from "vue";
-import {ElMessage, ElMessageBox} from "element-plus";
 import {logout} from "@/api/login.js";
 import {getCurrentInstance} from "vue";
 import {loadMenus} from "@/api/menus.js";
 import HomeView from "@/views/HomeView.vue";
 import {menusStore} from "@/stores/index.js";
+import {message, Modal} from 'ant-design-vue';
 
 const mStore = menusStore();
 const {proxy} = getCurrentInstance();
@@ -78,12 +67,14 @@ const modules = import.meta.glob('@/views/**/*.vue');
 const data = reactive({
   hr: JSON.parse(window.sessionStorage.getItem("hr")),
   menus: mStore.menus,
+  selectedKeys: [],
+  openKeys: []
 })
-const {hr, menus} = toRefs(data);
+const {hr, menus, selectedKeys, openKeys} = toRefs(data);
 
-// function menuSelect(index, indexPath) {
-//   proxy.$router.push(index);
-// }
+function menuSelect({ item, key, keyPath }) {
+  proxy.$router.push(key);
+}
 
 function loadAllMenus() {
   loadMenus().then(res => {
@@ -123,33 +114,62 @@ function loadView(viewPath) {
   }
 }
 
-function menuHandle(cmd) {
+function menuHandle(event) {
+  console.log('菜单事件触发:', event);
+  const cmd = event.key;
+  console.log('命令:', cmd);
+
   if (cmd === 'logout') {
-    ElMessageBox.confirm(
-        '此操作将注销登录，是否继续?',
-        '提示',
-        {
-          confirmButtonText: '确认',
-          cancelButtonText: '取消',
-          type: 'warning',
-        }
-    )
-        .then(() => {
-          logout().then(res => {
-            //1. 注销成功，两件事
-            window.sessionStorage.removeItem('hr');
-            //跳转到登录页面
-            proxy.$router.replace('/');
-            //清空菜单数组
-            mStore.clearMenus();
-          })
-        })
-        .catch(() => {
-          ElMessage.info('已取消操作')
-        })
+    console.log('执行注销操作');
+    Modal.confirm({
+      title: '提示',
+      content: '此操作将注销登录，是否继续?',
+      okText: '确认',
+      cancelText: '取消',
+      onOk() {
+        console.log('用户确认注销');
+        return logout().then(res => {
+          console.log('注销成功', res);
+          //1. 注销成功，两件事
+          window.sessionStorage.removeItem('hr');
+          //跳转到登录页面
+          proxy.$router.replace('/');
+          //清空菜单数组
+          mStore.clearMenus();
+        }).catch(err => {
+          console.error('注销失败', err);
+          message.error('注销失败，请重试');
+        });
+      },
+      onCancel() {
+        console.log('用户取消注销');
+        message.info('已取消操作');
+      },
+    });
   }
 }
 
 console.log('==============')
 // loadAllMenus();
 </script>
+
+<style scoped>
+/* 修复Ant Design Vue布局样式问题 */
+:deep(.ant-layout) {
+  background: transparent;
+}
+
+:deep(.ant-layout-header) {
+  line-height: 64px;
+  height: 64px;
+  padding: 0;
+}
+
+:deep(.ant-menu) {
+  border: none;
+}
+
+:deep(.ant-layout-sider) {
+  border-right: 1px solid #f0f0f0;
+}
+</style>

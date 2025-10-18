@@ -1,6 +1,7 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import LoginView from "@/views/LoginView.vue";
+import LoginAnt from "@/views/LoginAnt.vue";
 import UserList from "@/views/user/UserList.vue";
 import UserAnalysis from "@/views/user/UserAnalysis.vue";
 import UserLog from "@/views/user/UserLog.vue";
@@ -16,6 +17,12 @@ const router = createRouter({
             path: '/',
             name: '登录',
             component: LoginView,
+            hidden: true
+        },
+        {
+            path: '/login-ant',
+            name: 'Ant Design登录',
+            component: LoginAnt,
             hidden: true
         },
         {

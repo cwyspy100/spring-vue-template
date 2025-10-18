@@ -1,10 +1,63 @@
 @import './base.css';
 
+/* 全局样式修复 - 防止黑色框闪现 */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: #f0f2f5;
+}
+
 #app {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 0;
   font-weight: normal;
+  height: 100vh;
+  background-color: #f0f2f5;
+}
+
+/* 修复Ant Design Vue布局切换时的黑色框问题 */
+.ant-layout {
+  transition: none !important;
+}
+
+.ant-layout-sider {
+  transition: none !important;
+}
+
+/* 移除可能引起黑色框的过渡效果 */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+}
+
+/* 自定义Ant Design消息提示样式 */
+.ant-message {
+  font-size: 14px;
+}
+
+.ant-message-notice-content {
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.ant-message-success {
+  background-color: #f6ffed;
+  border: 1px solid #b7eb8f;
+}
+
+.ant-message-error {
+  background-color: #fff2f0;
+  border: 1px solid #ffccc7;
+}
+
+/* 可选：隐藏消息图标 */
+.ant-message .anticon {
+  /* display: none; */ /* 如果需要完全隐藏图标，取消注释这一行 */
 }
 
 a,

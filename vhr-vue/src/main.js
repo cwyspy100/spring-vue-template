@@ -3,14 +3,13 @@
 
 import {createApp} from 'vue'
 import {createPinia} from 'pinia'
-import ElementPlus from 'element-plus'
-import 'element-plus/dist/index.css'
+import Antd from 'ant-design-vue'
+import 'ant-design-vue/dist/reset.css'
 
 import App from './App.vue'
 //这个是导入路由文件，按理说应该是 ./router/index.js ，但是后缀是 .js 可以省略，进一步，后缀如果是 index 也可以省略
 import router from './router'
 import {menusStore} from "@/stores/index.js";
-import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 
 //将 App 这个组建展示在 index.html 中一个 id 为 app 的 div 中
 // 即项目启动成功之后，看到的内容都是 App 中的内容
@@ -18,7 +17,7 @@ const app = createApp(App)
 
 app.use(createPinia())
 app.use(router)
-app.use(ElementPlus, {locale: zhCn})
+app.use(Antd)
 
 const mStore = menusStore();
 
