@@ -11,16 +11,13 @@
 
     <artifactId>vhr-system</artifactId>
 
-    <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+    <!-- 属性从父pom继承，不需要重复定义 -->
 
     <dependencies>
         <dependency>
             <groupId>org.javaboy</groupId>
             <artifactId>vhr-framework</artifactId>
+            <version>${vhr.version}</version>
         </dependency>
     </dependencies>
 
